@@ -1,0 +1,20 @@
+{
+  "name": "mystic-cat-tarot",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A playful, responsive cat-themed tarot fortune teller. For entertainment only.",
+  "scripts": {
+    "dev": "vite --port 5191 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11"
+  }
+}

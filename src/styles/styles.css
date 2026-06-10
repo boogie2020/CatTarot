@@ -1,0 +1,292 @@
+/* ============================================================
+   CAT TAROT — Design System
+   Mystic vintage tarot table · funny cats · candlelight
+   ============================================================ */
+
+/* ---- Fonts ---- */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap');
+
+/* ---- Tokens ---- */
+:root {
+  /* Surfaces (cool midnight) */
+  --bg-0: oklch(0.16 0.055 285);
+  --bg-1: oklch(0.21 0.065 288);
+  --bg-2: oklch(0.27 0.07 290);
+  --felt:  oklch(0.23 0.06 300);
+
+  /* Ink */
+  --ink:      oklch(0.95 0.02 90);
+  --ink-soft: oklch(0.82 0.025 90);
+  --ink-dim:  oklch(0.66 0.03 290);
+
+  /* Accent — candlelight gold (tweakable via --accent) */
+  --accent:      oklch(0.82 0.12 84);
+  --accent-soft: color-mix(in oklch, var(--accent) 18%, transparent);
+  --accent-line: color-mix(in oklch, var(--accent) 50%, transparent);
+
+  /* Parchment card front */
+  --parch-0: oklch(0.94 0.028 84);
+  --parch-1: oklch(0.88 0.035 78);
+  --parch-ink: oklch(0.30 0.05 300);
+
+  /* Card back */
+  --back-0: oklch(0.30 0.10 300);
+  --back-1: oklch(0.20 0.08 295);
+
+  /* Geometry */
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 22px;
+  --card-r: 11px;
+
+  /* Animation intensity multiplier (tweakable: 0.4 calm → 1.6 chaotic) */
+  --anim: 1;
+
+  --shadow-soft: 0 8px 30px oklch(0.08 0.04 290 / 0.55);
+  --shadow-card: 0 10px 26px oklch(0.06 0.03 290 / 0.6);
+
+  --serif: "Cormorant Garamond", Georgia, serif;
+  --sans: "Hanken Grotesk", system-ui, sans-serif;
+
+  color-scheme: dark;
+}
+
+/* ---- Reset ---- */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--bg-0);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+}
+button { font-family: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+/* ============================================================
+   STAGE — the mystic table that holds every screen
+   ============================================================ */
+#root { height: 100%; }
+.stage {
+  position: relative;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  /* candlelight pool + midnight vignette */
+  background:
+    radial-gradient(120% 80% at 50% 28%, var(--accent-soft) 0%, transparent 42%),
+    radial-gradient(140% 120% at 50% 8%, var(--bg-2) 0%, var(--bg-1) 38%, var(--bg-0) 78%);
+}
+.stage::after { /* corner vignette */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(120% 100% at 50% 45%, transparent 55%, oklch(0.08 0.03 290 / 0.7) 100%);
+}
+/* drifting candle motes */
+.stage::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.5;
+  background-image:
+    radial-gradient(2px 2px at 20% 30%, var(--accent) 50%, transparent),
+    radial-gradient(1.5px 1.5px at 70% 20%, var(--accent) 50%, transparent),
+    radial-gradient(1.5px 1.5px at 85% 60%, var(--accent) 50%, transparent),
+    radial-gradient(1px 1px at 35% 75%, var(--accent) 50%, transparent),
+    radial-gradient(2px 2px at 55% 50%, var(--accent) 50%, transparent);
+  animation: drift calc(14s / var(--anim)) ease-in-out infinite alternate;
+}
+@keyframes drift { from { transform: translateY(6px); } to { transform: translateY(-10px); } }
+
+.screen {
+  position: relative; z-index: 2;
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column;
+  align-items: center;
+  padding: clamp(18px, 5vw, 40px);
+  animation: fade-up calc(0.5s / var(--anim)) ease 40ms forwards;
+}
+@keyframes fade-up { from { transform: translateY(14px); } to { transform: none; } }
+
+/* ---- Typographic helpers ---- */
+.eyebrow {
+  font-family: var(--sans); font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.32em;
+  font-size: clamp(10px, 2.6vw, 12px);
+  color: var(--accent);
+}
+.title {
+  font-family: var(--serif); font-weight: 600; font-style: italic;
+  line-height: 1.02; margin: 0;
+  font-size: clamp(34px, 9vw, 64px);
+  letter-spacing: 0.5px;
+}
+.subtitle {
+  font-family: var(--serif); font-style: italic;
+  font-size: clamp(17px, 4.6vw, 24px);
+  color: var(--ink-soft); margin: 0;
+}
+.instruct {
+  font-size: clamp(14px, 3.8vw, 17px);
+  color: var(--ink-soft); margin: 0; text-align: center; max-width: 30ch;
+  text-wrap: balance;
+}
+.flourish { color: var(--accent-line); letter-spacing: 0.5em; font-size: 14px; }
+
+/* ---- Buttons ---- */
+.btn {
+  border: 1px solid var(--accent-line);
+  background: linear-gradient(180deg, var(--accent-soft), transparent);
+  color: var(--ink);
+  font-weight: 600; font-size: clamp(15px, 4vw, 17px);
+  padding: 15px 28px; border-radius: 999px;
+  min-height: 52px;
+  display: inline-flex; align-items: center; gap: 10px; justify-content: center;
+  transition: transform .15s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px var(--accent-soft); border-color: var(--accent); }
+.btn:active { transform: translateY(0); }
+.btn--primary {
+  background: linear-gradient(180deg, var(--accent), oklch(0.7 0.13 70));
+  color: oklch(0.2 0.05 60); border-color: transparent;
+  box-shadow: 0 8px 24px var(--accent-soft);
+}
+.btn--primary:hover { box-shadow: 0 12px 30px var(--accent-soft); }
+.btn--ghost { background: transparent; border-color: oklch(0.6 0.03 290 / 0.4); color: var(--ink-soft); }
+.btn:disabled { opacity: 0.4; pointer-events: none; filter: grayscale(0.5); }
+
+.link-btn {
+  background: none; border: none; color: var(--ink-dim);
+  font-size: 13px; text-decoration: underline; text-underline-offset: 3px;
+  padding: 8px 12px;
+}
+.link-btn:hover { color: var(--ink); }
+
+.skip {
+  position: absolute; top: 18px; right: 18px; z-index: 5;
+}
+
+/* ============================================================
+   TAROT CARD
+   ============================================================ */
+.card {
+  position: relative;
+  aspect-ratio: 5 / 8;
+  border-radius: var(--card-r);
+  perspective: 900px;
+  flex: none;
+}
+.card-inner {
+  position: absolute; inset: 0;
+  transform-style: preserve-3d;
+  transition: transform calc(.7s / var(--anim)) cubic-bezier(.6,.05,.2,1);
+  border-radius: var(--card-r);
+}
+.card.flipped .card-inner { transform: rotateY(180deg); }
+
+.face {
+  position: absolute; inset: 0;
+  backface-visibility: hidden;
+  border-radius: var(--card-r);
+  overflow: hidden;
+  display: flex; flex-direction: column;
+}
+
+/* ---- Card BACK ---- */
+.face--back {
+  background:
+    radial-gradient(120% 90% at 50% 30%, var(--back-0), var(--back-1));
+  border: 1.5px solid var(--accent-line);
+  box-shadow: var(--shadow-card), inset 0 0 0 4px oklch(0.15 0.05 295 / 0.6), inset 0 0 0 5px var(--accent-line);
+  align-items: center; justify-content: center;
+  color: var(--accent);
+}
+.face--back .back-frame {
+  position: absolute; inset: 9px; border: 1px solid var(--accent-line); border-radius: 6px;
+  opacity: 0.8;
+}
+.face--back .back-motif {
+  font-size: clamp(26px, 9cqw, 46px);
+  filter: drop-shadow(0 1px 4px oklch(0.1 0 0 / .5));
+  line-height: 1;
+}
+.face--back .back-art {
+  width: 86%; height: 86%;
+  filter: drop-shadow(0 2px 6px oklch(0.06 0.03 290 / 0.5));
+}
+.face--back .back-corner {
+  position: absolute; font-size: 11px; color: var(--accent-line);
+}
+.face--back .tl { top: 7px; left: 9px; }
+.face--back .br { bottom: 7px; right: 9px; transform: rotate(180deg); }
+.face--back .back-stars { position: absolute; inset: 0; opacity: 0.5;
+  background-image:
+    radial-gradient(1px 1px at 22% 20%, var(--accent) 50%, transparent),
+    radial-gradient(1px 1px at 78% 28%, var(--accent) 50%, transparent),
+    radial-gradient(1px 1px at 30% 78%, var(--accent) 50%, transparent),
+    radial-gradient(1px 1px at 70% 72%, var(--accent) 50%, transparent);
+}
+
+/* ---- Card FRONT ---- */
+.face--front {
+  transform: rotateY(180deg);
+  background: linear-gradient(160deg, var(--parch-0), var(--parch-1));
+  border: 1.5px solid var(--accent);
+  color: var(--parch-ink);
+  box-shadow: var(--shadow-card), inset 0 0 0 3px oklch(0.99 0.02 84 / 0.4);
+  align-items: center; justify-content: space-between;
+  padding: 7% 6%;
+  text-align: center;
+}
+.face--front .front-frame {
+  position: absolute; inset: 6px; border: 1px solid oklch(0.55 0.08 70 / 0.6); border-radius: 6px; pointer-events: none;
+}
+.face--front .num {
+  font-family: var(--serif); font-weight: 600; font-size: clamp(12px, 4cqw, 16px);
+  letter-spacing: 0.15em; color: oklch(0.45 0.09 60);
+}
+.face--front .glyph { font-size: clamp(34px, 16cqw, 70px); line-height: 1; filter: saturate(1.05); }
+.face--front .scene {
+  width: 92%; flex: 1; min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+  margin: 2% 0;
+}
+.face--front .scene-svg { width: 100%; height: 100%; }
+.card.reversed .face--front .scene { transform: rotate(180deg); }
+.face--front .cname {
+  font-family: var(--serif); font-weight: 600; font-style: italic;
+  font-size: clamp(13px, 5cqw, 21px); line-height: 1.05; margin: 0;
+}
+.card.reversed .face--front .glyph { transform: rotate(180deg); }
+
+/* ============================================================
+   GENERIC SMALL BITS
+   ============================================================ */
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.col { display: flex; flex-direction: column; align-items: center; }
+.gap-sm { gap: 8px; } .gap-md { gap: 16px; } .gap-lg { gap: 26px; }
+.center-col { display: flex; flex-direction: column; align-items: center; gap: clamp(14px, 4vw, 22px); }
+.pad-disclaimer {
+  position: absolute; bottom: 10px; left: 0; right: 0; z-index: 3;
+  text-align: center; font-size: 11px; color: var(--ink-dim);
+  letter-spacing: 0.02em; padding: 0 16px;
+}
+.hidden { display: none !important; }
+
+/* ---- Image-based card faces (sliced artwork + supplied back) ---- */
+.front-img, .back-img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  border-radius: inherit; display: block;
+}
+.front-img { object-fit: contain; }
+.back-img { object-fit: cover; object-position: center; }
+.face--front:has(.front-img) {
+  padding: 0; background: #efe9da; border: none;
+  box-shadow: var(--shadow-card);
+}
+.face--back:has(.back-img) {
+  padding: 0; background: #1b1430;
+  border: 1px solid var(--accent-line);
+  box-shadow: var(--shadow-card);
+}
+.card.reversed .face--front:has(.front-img) .front-img { transform: rotate(180deg); }

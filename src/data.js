@@ -1,0 +1,248 @@
+/* Cat Tarot — full 78-card deck (Major + Minor Arcana).
+   Each card: n (rank label), name, glyph, up + rev readings, and an `img` path
+   when illustrated artwork exists on the supplied sheet.
+
+   Meanings are the genuine Rider-Waite card meanings (keywords + theme stated
+   first), then twisted into a cat-behavior analogy. Glyphs stay within Emoji
+   ≤12 so they render on Windows 10's Segoe UI Emoji.
+
+   The artwork sheet illustrates 53 of the 78 cards (22 Major Arcana, the four
+   Aces, and Wands/Cups/Pentacles 2–10). The remaining 25 (Swords 2–10 and all
+   16 court cards) have no art on the sheet, so they render the in-app vector
+   scenes (see MinorScene in components.jsx). */
+
+/* ---------------- MAJOR ARCANA (22) ---------------- */
+const MAJORS = [
+  { n: "0", name: "The Fool", glyph: "🎒",
+    up: "New beginnings, innocence, a leap of faith. The universe invites you to step into the unknown with an open heart. Be the cat who jumps into the empty box — no plan, total commitment, and somehow it works out.",
+    rev: "Recklessness, hesitation, a risk taken blindly. Check your footing before you commit — even cats look (briefly) before they leap. That glass got knocked off the table as a warning." },
+  { n: "I", name: "The Magician", glyph: "✨",
+    up: "Manifestation, willpower, resourcefulness. You already hold every tool you need to make it real. Channel the focus of a cat staring at the treat drawer — when intention is total, drawers open.",
+    rev: "Untapped talent, scattered energy, illusion. Skill without direction goes nowhere — like a 3am sprint at absolutely nothing. Gather your powers before the next pounce." },
+  { n: "II", name: "The High Priestess", glyph: "🌙",
+    up: "Intuition, inner knowledge, mystery. The answer isn't out there; it's already in you — be still and listen. Cats stare at empty corners because they trust what they sense over what they see.",
+    rev: "Ignored instincts, secrets, surface noise. You already feel the truth and keep talking yourself out of it. The cat knows who moved her bowl. So do you." },
+  { n: "III", name: "The Empress", glyph: "🌿",
+    up: "Abundance, nurturing, creative growth. What you've tended is ready to flourish — expect comfort and plenty. A warm lap, a full bowl, and yes, fur on everything you love.",
+    rev: "Smothering, creative block, self-neglect. You're pouring into everyone else's bowl but your own. Even the cat schedules seventeen hours of self-care a day; take notes." },
+  { n: "IV", name: "The Emperor", glyph: "👑",
+    up: "Structure, authority, stability. Order and discipline build the safe territory everything else grows in. The cat runs this house on a fixed schedule and absolute confidence — rule your domain likewise.",
+    rev: "Rigidity, control issues, power struggles. Too many rules invite rebellion. Loosen the regime before someone stages a coup at dinnertime." },
+  { n: "V", name: "The Hierophant", glyph: "📜",
+    up: "Tradition, guidance, shared wisdom. There's real value in the established way — mentors, rituals, breakfast at the usual hour, no exceptions. Learn the rules from those who kept them.",
+    rev: "Convention challenged, dogma, thinking for yourself. The old way isn't the only way. The cat rejected the new bowl on principle, then ate from it at midnight — question the rules, keep what works." },
+  { n: "VI", name: "The Lovers", glyph: "💞",
+    up: "Love, harmony, a values-defining choice. An aligned bond or decision asks for your whole heart. The cat chose your lap out of every seat in the house — that's commitment.",
+    rev: "Disharmony, imbalance, misaligned values. Something here doesn't share well. Two cats, one sunbeam — until someone compromises, nobody naps." },
+  { n: "VII", name: "The Chariot", glyph: "🏇",
+    up: "Determination, willpower, victory through control. Hold the opposing forces steady and drive forward. Be the cat who decided to fit in the small box: where there's will, physics negotiates.",
+    rev: "Lost direction, scattered drive, no traction. The reins have slipped — pause and re-aim before you accelerate. Right now the cat is driving, and the cat has no license." },
+  { n: "VIII", name: "Strength", glyph: "🦁",
+    up: "Courage, patience, gentle power. True strength tames without force. You once coaxed a cat off the keyboard with one soft word — handle this challenge the same way.",
+    rev: "Self-doubt, raw nerves, force over finesse. Your power is intact; only your confidence wobbled. Even bold cats hide under beds sometimes. Come out when you're ready — but come out." },
+  { n: "IX", name: "The Hermit", glyph: "🏮",
+    up: "Solitude, introspection, inner guidance. Step back from the noise to find your own answer. The cat under the bed isn't sulking; she's consulting her inner lantern. Do likewise.",
+    rev: "Isolation, withdrawal, loneliness. Healthy reflection has tipped into hiding. Even the cat emerges for dinner and quiet company — your people miss you." },
+  { n: "X", name: "Wheel of Fortune", glyph: "🎡",
+    up: "Cycles, luck, a turning point. The wheel spins in your favor — ride the change instead of clutching the old toy. Another one always rolls out from under the couch.",
+    rev: "Resistance to change, a downswing, passing bad luck. The red dot vanished; it was never catchable anyway. Loosen your grip and let the wheel finish its turn." },
+  { n: "XI", name: "Justice", glyph: "⚖️",
+    up: "Fairness, truth, accountability. Causes meet their effects, and honesty wins. The cat saw who really spilled the water, and the scales already know.",
+    rev: "Unfairness, avoidance, unbalanced accounts. Something here is one-sided — possibly your version of the story. Make it right before the verdict makes itself." },
+  { n: "XII", name: "The Hanged Cat", glyph: "🙃",
+    up: "Surrender, new perspective, a sacred pause. Stop struggling and let the view invert. The cat lying upside-down in the sun has solved problems you haven't even noticed yet.",
+    rev: "Stalling, indecision, needless sacrifice. The pause became a stall — you're stuck mid-loaf. Commit to the nap or get up; hovering helps no one." },
+  { n: "XIII", name: "Death", glyph: "🦋",
+    up: "Endings, transformation, necessary release. Something must close so the new can arrive. The shredded scratching post served honorably; thank it and let it go.",
+    rev: "Resisting change, clinging, stagnation. The ending already happened — refusing it only delays the good part. The cat still guards the old couch out of pure spite. Don't be the cat." },
+  { n: "XIV", name: "Temperance", glyph: "🏺",
+    up: "Balance, moderation, patient blending. The middle path serves you — mix the opposites slowly and they become medicine. The cat waits by the bowl with calm, terrifying patience; that's the energy.",
+    rev: "Excess, imbalance, impatience. Too much, too fast, all at once. Slow down before the whole shelf comes down with you." },
+  { n: "XV", name: "The Devil", glyph: "😈",
+    up: "Temptation, attachment, unhealthy patterns. Something pleasurable has quietly leashed you — naming it is half the escape. The cat knows the treat drawer's exact sound, and so, friend, do you.",
+    rev: "Breaking free, reclaiming control. The chains were looser than they looked. You closed the treat drawer and walked away; the cat respects the boundary. (No she doesn't, but keep going.)" },
+  { n: "XVI", name: "The Tower", glyph: "🏰",
+    up: "Sudden upheaval, revelation, collapse of the false. What falls was already unstable — the cat merely supplied the paw. Rebuild on truth this time.",
+    rev: "Disaster averted, fear of change, a slow-motion collapse. You caught the vase mid-fall. Use the reprieve to move the vase, not to pretend the shelf is fine." },
+  { n: "XVII", name: "The Star", glyph: "⭐",
+    up: "Hope, renewal, quiet faith. After the storm comes healing light — let yourself believe in it. Even the grumpy cat purred today; the universe is winking at you.",
+    rev: "Doubt, discouragement, dimmed faith. The light didn't go out; you've just been staring at the floor. Recharge in a sunbeam and look up again." },
+  { n: "XVIII", name: "The Moon", glyph: "🌕",
+    up: "Illusion, intuition, the unconscious. Things are not what they seem in this light — feelings are real, but shadows exaggerate. The cat yells at what you can't see; trust the instinct, verify the shadow.",
+    rev: "Clarity arriving, fears dissolving, secrets surfacing. The terrifying 3am noise was, in fact, the cat. It usually is." },
+  { n: "XIX", name: "The Sun", glyph: "☀️",
+    up: "Joy, vitality, success. Pure warmth lands on you — bask in it without apology. The cat found the best sunbeam in the house, and so will you.",
+    rev: "Dimmed joy, delayed wins, a passing cloud. Still good underneath. The sunbeam moved a few feet; follow it." },
+  { n: "XX", name: "Judgement", glyph: "📯",
+    up: "Awakening, reckoning, a higher calling. Your past rises for honest review — answer the call and rise renewed. The cat has reviewed your life choices: mixed reviews, real potential.",
+    rev: "Self-doubt, avoiding the call, harsh self-judgment. You know exactly what needs answering. The cat is staring. You know what you did — now go fix it." },
+  { n: "XXI", name: "The World", glyph: "🌍",
+    up: "Completion, integration, wholeness. The long cycle closes in triumph — you actually did it. The cat, naturally, takes full credit. Celebrate together anyway.",
+    rev: "Loose ends, near-completion, delayed closure. One toy still lies under the fridge. Finish the last stretch before starting the next adventure." },
+];
+MAJORS.forEach((c, i) => { c.img = `/assets/cards/m${String(i).padStart(2, "0")}.png`; });
+
+/* ---------------- MINOR ARCANA (56) ---------------- */
+const RANK_N = { 1: "A", 2: "II", 3: "III", 4: "IV", 5: "V", 6: "VI", 7: "VII", 8: "VIII", 9: "IX", 10: "X", 11: "Pg", 12: "Kn", 13: "Qn", 14: "Kg" };
+const RANK_NAME = { 1: "Ace", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six", 7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten", 11: "Page", 12: "Knight", 13: "Queen", 14: "King" };
+
+/* Per suit: artwork prefix, fallback glyph, and [up, rev] for ranks 1..14. */
+const SUITS = [
+  {
+    name: "Wands", prefix: "w", glyph: "🔥",
+    hasArt: (r) => r <= 10,
+    meanings: [
+      ["A spark of inspiration, raw creative energy, a bold beginning. Say yes and run with it — full zoomies, no apology.",
+       "A false start, delays, fizzled motivation. The cat sprinted into the room, forgot why, and left. Recover the why before you sprint again."],
+      ["Planning, foresight, choosing your territory. The world is wide and the map is yours — survey it from the windowsill before you leap.",
+       "Fear of the unknown, playing small, restless indecision. Out, then in, then out again — at some point you must pick a side of the door."],
+      ["Momentum, expansion, ships coming in. Your early efforts are sailing back with returns — keep watching the horizon. The birds out there are basically yours already.",
+       "Delays and obstacles; plans stuck on a high shelf. Adjust the approach instead of staring at it harder."],
+      ["Celebration, homecoming, stable joy. The household gathers and the foundation holds — mark the milestone. Someone opened a can; rejoice.",
+       "A wobbly foundation, postponed celebration, friction at home. The cat tree leans. Fix the base before climbing higher."],
+      ["Competition, friction, creative conflict. Everyone wants the same prize at once — three cats, one toy, zero diplomacy. Spar fairly; the energy itself is useful.",
+       "Conflict resolved or avoided, tension released. The cat walks away from the squabble to find her own sunbeam — sometimes that IS the win."],
+      ["Victory, recognition, public success. The hunt succeeded and the praise is deserved. You caught the bug; accept your parade with grace.",
+       "Unsung effort, delayed credit, a bruised ego. Nobody clapped for the hunt, and the cat noticed. Validate yourself; the applause catches up."],
+      ["Defending your ground, conviction under pressure. One cat versus six staring strangers — hold the high ground and do not blink.",
+       "Overwhelm, exhaustion, ceding territory. Too many fronts at once. Retreating under the bed is regrouping, not defeat — but pick your one battle."],
+      ["Swift movement, news, things accelerating. Everything lands at once — like 3am zoomies through every room. Move with the momentum, not against it.",
+       "Delays, frustration, scattered speed. The zoomies stalled mid-hallway. Slow down so things can land in the right order."],
+      ["Resilience, persistence, last-stand courage. Battered but alert, the cat guards the final treat with one eye open. You're closer than you think — stay standing.",
+       "Burnout, paranoia, defenses worn thin. Even the cat is too tired for the laser. Rest is a strategy too."],
+      ["Burden, overcommitment, the heavy final mile. You're carrying every toy to bed at once. Honorable — but delegate or drop a few before the finish line.",
+       "Release of burdens, delegation, recovery from overload. The cat abandoned the pile and finally napped. Put it down; the pile survives."],
+      ["Curiosity, enthusiasm, a messenger of new ideas. The kitten just discovered curtains are climbable — explore loudly and learn fast.",
+       "Scattered energy, fizzled starts, all spark and no follow-through. Many zoomies, no destination. Pick one curtain."],
+      ["Bold action, adventure, a fearless charge. Launch off the couch toward glory — passion this honest opens doors, or knocks them down.",
+       "Recklessness, haste, scattered fire. The leap was magnificent; the landing was the lamp. Aim first, then leap."],
+      ["Confidence, warmth, magnetic leadership. You own every room you stroll into — share that warmth and others bloom around you.",
+       "Attention-hunger, drama, jealousy. Sitting on the keyboard is not leadership. Lead with warmth, not demands."],
+      ["Vision, bold leadership, mastered fire. Survey your domain and act decisively — be the ruler whose dinner decree everyone happily obeys.",
+       "Impulsive rule, ego, leading by tantrum. Everything got knocked off the desk to make a point. Lead the vision, not the chaos."],
+    ],
+  },
+  {
+    name: "Cups", prefix: "c", glyph: "🍷",
+    hasArt: (r) => r <= 10,
+    meanings: [
+      ["New love, emotional awakening, an open heart. Feelings arrive like an unprompted head-bump — receive them fully and let them overflow.",
+       "Blocked feelings, emptiness, love kept on hold. Affection is wanted, but strictly on your own terms. Open the bowl-sized space in your chest first."],
+      ["Partnership, mutual attraction, balanced union. Two hearts meeting as equals — two cats grooming each other. Brief, sincere, and it absolutely counts.",
+       "A rift, imbalance, strained trust. Someone breathed wrong and now the friendship is 'over.' Repair it before the sulk hardens."],
+      ["Friendship, celebration, community. Joy multiplies when it's shared — the whole colony gathers at the saucer. Pour the milk and the news.",
+       "Overindulgence, gossip, feeling like the third wheel. Someone had far too much catnip at the party. Trim the excess; keep the friends."],
+      ["Apathy, contemplation, overlooked offers. Three toys sit untouched while you stare at the wall. A fourth gift is being held out — look up.",
+       "Re-engagement, renewed appetite, fresh eyes. The cat suddenly remembers the toy she ignored for a week. Welcome back."],
+      ["Grief, regret, dwelling on what spilled. You mourn the puddle while two full bowls wait behind you. Mourn honestly — then turn around.",
+       "Acceptance, recovery, moving forward. There are, after all, other bowls. The cat has already forgiven the floor."],
+      ["Nostalgia, kindness, childhood comfort. Old joys carry real medicine — revisit the cardboard box you loved as a kitten and bring its warmth forward.",
+       "Living in the past, rose-tinted memory. The old toy hasn't been touched in years. Honor it — and play with today."],
+      ["Choices, fantasy, wishful thinking. Seven sunbeams shimmer and none has been chosen. Dream wide — then pick one warm spot and actually lie in it.",
+       "Clarity, decision, illusions dispelled. The daydreaming ends and the warmest spot is chosen. Commit to it."],
+      ["Walking away, seeking deeper meaning. You leave a full bowl because it no longer feeds you. The hard, right exit — the quest matters more than the comfort.",
+       "Fear of leaving, lingering at the door. Forty minutes undecided in the doorway — in or out, friend. Staying must be a choice, not a stall."],
+      ["Contentment, wishes fulfilled, satisfaction. The smug loaf of a cat who got everything she wanted. Enjoy it without guilt — you earned the smug.",
+       "Hollow satisfaction, wanting more, misdirected wishes. Full bowl, warm lap, still yelling at 6am. Ask what you're actually hungry for."],
+      ["Lasting happiness, family harmony, emotional completion. The whole family pile-naps in one sunbeam. This is the picture — and you're in it.",
+       "A cracked facade, family tension, ideals versus reality. Everyone purrs except the one plotting under the couch. Go talk to the one under the couch."],
+      ["Emotional openness, sweet messages, creative dreaminess. The kitten brings you a sock as a token of pure love. Accept odd gifts; send your own.",
+       "Moodiness, emotional immaturity, sulking. Devastated by an empty bowl that was full five minutes ago. Feel it fully — then refill it."],
+      ["Romance, charm, an offer from the heart. Devotion follows you room to room — let yourself be courted, or do the courting.",
+       "Moody idealism, fickle affection, overpromising. Adores you right up until you pick it up. Match the sweet words with staying power."],
+      ["Compassion, deep intuition, emotional steadiness. You sense the sadness in the room and simply go sit on it. Sometimes presence is the whole answer.",
+       "Oversensitivity, emotional flooding, absorbing every mood. You took the sneeze personally. Step back from the puddle of feelings before wading deeper."],
+      ["Emotional mastery, calm in the storm, wise counsel. Serene amid the household chaos — you feel everything and capsize nothing.",
+       "Bottled feelings, passive aggression, the 'fine' that isn't. The cat is FINE. (The cat is not fine.) Say the true thing out loud."],
+    ],
+  },
+  {
+    name: "Swords", prefix: "s", glyph: "⚔️",
+    hasArt: (r) => r === 1,
+    meanings: [
+      ["Breakthrough, mental clarity, a cutting truth. The fog parts and you finally see it plainly — the bowl was never going to refill itself.",
+       "Confusion, mental fog, false starts. You're attacking your own tail with great conviction. Untangle the thought before swinging again."],
+      ["Stalemate, avoidance, a blindfolded choice. Sitting rigidly between two bowls with your eyes shut won't choose for you. Peek.",
+       "The blindfold lifts; a decision arrives; the truth is admitted. You always knew which bowl you wanted. Walk to it."],
+      ["Heartbreak, grief, a painful truth. You were gone nine hours and the sad ballad has been written. Let it hurt honestly — that's how it heals clean.",
+       "Healing, forgiveness, releasing old pain. The cat forgave you (dinner helped). The mending has already begun."],
+      ["Rest, recovery, deliberate stillness. Healing is an activity — schedule it. Enter the nineteen-hour restorative nap with a clear conscience.",
+       "Restlessness, burnout denial, no off-switch. Wide awake at 4am, and so is everyone else now. Actually rest — don't just lie there plotting."],
+      ["A hollow victory, conflict at a cost. You won the couch, but everyone left the room. Ask whether winning this one was worth the room.",
+       "Amends, reconciliation, the feud winding down. One corner of the couch has been offered back. Take the corner."],
+      ["Transition, passage to calmer waters. The carrier is awful and necessary; the destination is better than the howling suggests. Keep rowing.",
+       "Stuck in turbulence, baggage on board, a crossing delayed. The vet trip is postponed but inevitable. Stop circling — board the boat."],
+      ["Strategy, stealth, getting away with it. Food lifted right off the plate, zero shame. Be clever — but know that cleverness leaves pawprints.",
+       "Caught in the act, conscience, truth surfacing. Frozen mid-reach, one paw still in the butter. Come clean; the butter evidence is overwhelming."],
+      ["Feeling trapped, self-imposed limits, restricted thinking. The 'trap' is an open laundry basket you climbed into yourself. The walls are mostly belief.",
+       "Liberation, fresh perspective, walking free. You looked around and realized the basket was never locked. Step out."],
+      ["Anxiety, sleepless dread, catastrophizing. One noise at 3am and you've drafted the entire apocalypse. The fear is loud; the facts are smaller.",
+       "The dread lifts, perspective returns, morning arrives. The terrifying sound was, once again, just the cat. It nearly always is."],
+      ["A painful ending, rock bottom, full theatrical defeat. The flop beside the empty bowl. It is truly over — which means rebuilding starts now.",
+       "Recovery, survival, the worst now behind you. The catastrophe was survivable; the cat rises for second breakfast. So will you."],
+      ["Curiosity, vigilance, a hungry mind. Investigate everything, especially the forbidden — just gather all the facts before pouncing on conclusions.",
+       "All talk, scattered thoughts, idle gossip. A grand scheme abandoned for a passing leaf. Finish one thought; then speak."],
+      ["Decisive action, fierce focus, an intellectual charge. The bug has been identified and there will be no mercy. Strike — politely.",
+       "Reckless haste, aggression, fighting shadows. A full attack launched at your own shadow. Verify the enemy exists before the charge."],
+      ["Clear-eyed honesty, independence, sharp perception. You see through every excuse and judge with precision — kind, but never fooled.",
+       "Coldness, cutting words, judgment without mercy. The back was turned with surgical precision. Keep the clarity; warm the delivery."],
+      ["Intellectual authority, truth, impartial judgment. The ruling is reasoned and final — stand on principle like a cat on a fresh newspaper.",
+       "Harsh verdicts, rigidity, logic used as a weapon. The new food was condemned with a single sniff. Re-examine the evidence; taste before ruling."],
+    ],
+  },
+  {
+    name: "Pentacles", prefix: "p", glyph: "💰",
+    hasArt: (r) => r <= 10,
+    meanings: [
+      ["Opportunity, prosperity, a tangible new beginning. A treat drops from the sky — seize it, and plant something that lasts.",
+       "A missed chance, shaky footing, an opportunity under the fridge. Gone — but treats recur. Position yourself for the next drop."],
+      ["Balance, adaptability, juggling priorities. Naps, snacks, and chaos all kept aloft with practiced grace. Stay nimble — the rhythm is the trick.",
+       "Overload, dropped balls, wobbling priorities. Two toys carried, zero arrived. Carry one thing well."],
+      ["Teamwork, craftsmanship, skill recognized. Build it together — even the cat 'helping' from atop the instruction manual plays a role.",
+       "Misaligned teamwork, sloppy work, no shared blueprint. Someone undid the work and calls it an improvement. Re-align before rebuilding."],
+      ["Security, saving, holding what's yours. Guard the one sacred toy — stability matters. Just don't confuse guarding the toy with playing with it.",
+       "Letting go, a loosened grip, generosity returning. Another cat sniffed the toy and the world didn't end. Real progress."],
+      ["Hardship, feeling shut out, lean times. Suffering loudly at the closed door. Help is nearer than it looks — the door was never locked to you.",
+       "Recovery, doors opening, aid accepted. The door opens; the great hardship ends. Walk in and warm up."],
+      ["Generosity, fair exchange, giving and receiving. Treats are graciously shared (under supervision). Give freely — the circuit comes back around.",
+       "Strings attached, lopsided giving, gifts that are really debts. The toy was given, then demanded back at once. Give clean, or don't give."],
+      ["Patience, long-term investment, trusting slow growth. Sit by the bowl believing in the refill — harvests reward those who don't dig them up to check.",
+       "Impatience, wasted effort, premature digging. The garden grew too slowly, so it got excavated. Let things root."],
+      ["Craft, diligence, mastery through repetition. One pen off the desk, every single day, flawlessly — that is how expertise is built.",
+       "Cut corners, half-effort, sloppy reps. Only the easy-to-reach parts got groomed. Mastery needs the awkward angles too."],
+      ["Independence, earned luxury, self-made comfort. Recline in the finest sunbeam money can't buy — savor what your own discipline built.",
+       "Overindulgence, dependence, hollow luxury. Six beds, and the cardboard box still wins. Enjoy abundance without being owned by it."],
+      ["Legacy, lasting foundations, family wealth. Generations of cats have napped on this very couch. Build the kind of comfort that outlives the nap.",
+       "Inheritance disputes, instability at home, short-term thinking. Who exactly owns the good blanket? Settle it kindly — legacies fray over blankets."],
+      ["Study, new skills, diligent beginnings. The litter-box rules are slowly, earnestly being learned. Stay studious — foundations form fast.",
+       "Distraction, procrastination, abandoned lessons. The lesson lost out to a passing crumb. Return to the curriculum."],
+      ["Reliability, routine, steady progress. Dinner attendance: same time, every day, forever. Unglamorous, and utterly unstoppable.",
+       "Stagnation, boredom, a rut mistaken for rhythm. The sacred routine has stopped serving you. Change one variable."],
+      ["Nurturing practicality, a warm home, grounded care. The bowl is full, the bed is warm, everyone is tended. You make abundance feel cozy.",
+       "Smothering comfort, self-care lost in caretaking. You can't leave the warm bed — or let anyone else leave it. Loosen the blanket."],
+      ["Mastery of wealth, security, grounded success. The warmest, most prosperous spot in the house, held with calm authority. Steward it generously.",
+       "Possessiveness, status-clinging, miserly comfort. The good chair admits no challengers. Share the chair — the kingdom grows."],
+    ],
+  },
+];
+
+const MINORS = [];
+for (const suit of SUITS) {
+  for (let rank = 1; rank <= 14; rank++) {
+    const [up, rev] = suit.meanings[rank - 1];
+    const card = {
+      n: RANK_N[rank],
+      name: `${RANK_NAME[rank]} of ${suit.name}`,
+      glyph: suit.glyph,
+      suit: suit.name.toLowerCase(),
+      rank,
+      up, rev,
+    };
+    if (suit.hasArt(rank)) {
+      card.img = `/assets/cards/${suit.prefix}${String(rank).padStart(2, "0")}.png`;
+    }
+    MINORS.push(card);
+  }
+}
+
+export const TAROT_DECK = [...MAJORS, ...MINORS]; // 22 + 56 = 78
